@@ -1,0 +1,138 @@
+<header>
+    <nav>
+        <div class="logo">
+            <h1><a href="/" style="text-decoration: none; color: inherit;">TourGuide</a></h1>
+        </div>
+        <div class="nav-links">
+            <a href="/">Главная</a>
+            <a href="/about">О проекте</a>
+            <a href="/search-guides">👨‍🏫 Найти гида</a>
+            <% if (user) { %>
+                <!-- 🆕 ДОБАВЛЯЕМ ССЫЛКУ НА ИЗБРАННОЕ -->
+                <a href="/favorites">❤️ Избранное</a>
+                <span class="user-welcome">Привет, <%= user.name %>!</span>
+                <a href="/users/profile">Личный кабинет</a>
+                <a href="#" id="logout-link" class="logout-btn">Выйти</a>
+            <% } else { %>
+                <a href="/users/login">Войти</a>
+                <a href="/users/register">Регистрация</a>
+            <% } %>
+        </div>
+    </nav>
+</header>
+
+<!-- 🎯 Модальное окно подтверждения выхода -->
+<div id="logout-modal" class="modal">
+    <div class="modal-content">
+        <button class="modal-close">&times;</button>
+        <h3>Подтверждение выхода</h3>
+        <p>Вы уверены, что хотите выйти из системы?</p>
+        <div class="modal-buttons">
+            <button id="confirm-logout" class="btn btn-danger">Да, выйти</button>
+            <button id="cancel-logout" class="btn btn-secondary">Отмена</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// 🎯 Обработка подтверждения выхода
+document.addEventListener('DOMContentLoaded', function() {
+    const logoutLink = document.getElementById('logout-link');
+    const logoutModal = document.getElementById('logout-modal');
+    const confirmLogout = document.getElementById('confirm-logout');
+    const cancelLogout = document.getElementById('cancel-logout');
+    const modalClose = document.querySelector('.modal-close');
+
+    function showModal() {
+        logoutModal.classList.add('show');
+        document.body.style.overflow = 'hidden'; // 🚫 Блокируем прокрутку
+    }
+
+    function hideModal() {
+        logoutModal.classList.remove('show');
+        document.body.style.overflow = ''; // 🔄 Восстанавливаем прокрутку
+    }
+
+    if (logoutLink) {
+        logoutLink.addEventListener('click', function(e) {
+            e.preventDefault();
+            showModal();
+        });
+    }
+
+    if (cancelLogout) {
+        cancelLogout.addEventListener('click', hideModal);
+    }
+
+    if (modalClose) {
+        modalClose.addEventListener('click', hideModal);
+    }
+
+    if (confirmLogout) {
+        confirmLogout.addEventListener('click', function() {
+            // Показываем индикатор загрузки
+            confirmLogout.textContent = 'Выход...';
+            confirmLogout.disabled = true;
+
+            // 🍪 Отправляем запрос на выход
+            fetch('/users/logout', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // ✅ Успешный выход - перезагружаем страницу
+                    window.location.href = '/';
+                } else {
+                    alert('Ошибка при выходе из системы: ' + data.message);
+                    hideModal();
+                }
+            })
+            .catch(error => {
+                console.error('Ошибка:', error);
+                alert('Ошибка при выходе из системы');
+                hideModal();
+            })
+            .finally(() => {
+                confirmLogout.textContent = 'Да, выйти';
+                confirmLogout.disabled = false;
+            });
+        });
+    }
+
+    // 🎯 Закрытие модального окна при клике вне его
+    window.addEventListener('click', function(e) {
+        if (e.target === logoutModal) {
+            hideModal();
+        }
+    });
+
+    // 🎯 Закрытие по ESC
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && logoutModal.classList.contains('show')) {
+            hideModal();
+        }
+    });
+});
+</script>
+
+<style>
+.user-welcome {
+    color: #3498db;
+    font-weight: bold;
+    margin-right: 1rem;
+}
+
+.logout-btn {
+    color: #e74c3c !important;
+}
+
+.logout-btn:hover {
+    color: #c0392b !important;
+    background: rgba(231, 76, 60, 0.1);
+    border-radius: 4px;
+}
+</style>

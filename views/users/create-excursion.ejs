@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .card {
+            box-shadow: 0 0 15px rgba(0,0,0,0.1);
+            border: none;
+            border-radius: 10px;
+        }
+        .card-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px 10px 0 0 !important;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+        }
+    </style>
+</head>
+<body>
+    <%- include('../partials/header') %>
+
+    <div class="container mt-4">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="h4 mb-0">🎯 Создание новой экскурсии</h2>
+                    </div>
+                    <div class="card-body">
+                        <% if (error) { %>
+                            <div class="alert alert-danger">
+                                <strong>Ошибка:</strong> <%= error %>
+                            </div>
+                        <% } %>
+
+                        <form method="POST" action="/users/create-excursion" enctype="multipart/form-data">
+                            <!-- Название экскурсии -->
+                            <div class="mb-3">
+                                <label for="title" class="form-label">Название экскурсии *</label>
+                                <input 
+                                    type="text" 
+                                    class="form-control" 
+                                    id="title" 
+                                    name="title" 
+                                    value="<%= formData.title || '' %>"
+                                    placeholder="Например: Обзорная экскурсия по историческому центру"
+                                    required
+                                >
+                                <div class="form-text">Придумайте яркое и запоминающееся название</div>
+                            </div>
+
+                            <!-- Описание -->
+                            <div class="mb-3">
+                                <label for="description" class="form-label">Описание экскурсии *</label>
+                                <textarea 
+                                    class="form-control" 
+                                    id="description" 
+                                    name="description" 
+                                    rows="5"
+                                    placeholder="Подробно опишите маршрут, интересные места, что увидят участники..."
+                                    required
+                                ><%= formData.description || '' %></textarea>
+                                <div class="form-text">Минимум 20 символов</div>
+                            </div>
+
+                            <div class="row">
+                                <!-- Город -->
+                                <div class="col-md-6 mb-3">
+                                    <label for="city" class="form-label">Город *</label>
+                                    <select class="form-select" id="city" name="city" required>
+                                        <option value="">Выберите город</option>
+                                        <% cities.forEach(city => { %>
+                                            <option value="<%= city %>" 
+                                                <%= formData.city === city ? 'selected' : '' %>>
+                                                <%= city %>
+                                            </option>
+                                        <% }); %>
+                                    </select>
+                                </div>
+
+                                <!-- Тематика -->
+                                <div class="col-md-6 mb-3">
+                                    <label for="theme" class="form-label">Тематика *</label>
+                                    <select class="form-select" id="theme" name="theme" required>
+                                        <option value="">Выберите тематику</option>
+                                        <% themes.forEach(theme => { %>
+                                            <option value="<%= theme %>"
+                                                <%= formData.theme === theme ? 'selected' : '' %>>
+                                                <%= theme %>
+                                            </option>
+                                        <% }); %>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <!-- Длительность -->
+                                <div class="col-md-4 mb-3">
+                                    <label for="duration_hours" class="form-label">Длительность (часы) *</label>
+                                    <input 
+                                        type="number" 
+                                        class="form-control" 
+                                        id="duration_hours" 
+                                        name="duration_hours" 
+                                        min="1" 
+                                        max="24" 
+                                        step="0.5"
+                                        value="<%= formData.duration_hours || '2' %>"
+                                        required
+                                    >
+                                </div>
+
+                                <!-- Цена -->
+                                <div class="col-md-4 mb-3">
+                                    <label for="price" class="form-label">Цена (руб) *</label>
+                                    <input 
+                                        type="number" 
+                                        class="form-control" 
+                                        id="price" 
+                                        name="price" 
+                                        min="0" 
+                                        step="100"
+                                        value="<%= formData.price || '' %>"
+                                        placeholder="1000"
+                                        required
+                                    >
+                                </div>
+
+                                <!-- Макс. участников -->
+                                <div class="col-md-4 mb-3">
+                                    <label for="max_people" class="form-label">Макс. участников *</label>
+                                    <input 
+                                        type="number" 
+                                        class="form-control" 
+                                        id="max_people" 
+                                        name="max_people" 
+                                        min="1" 
+                                        max="50"
+                                        value="<%= formData.max_people || '10' %>"
+                                        required
+                                    >
+                                </div>
+                            </div>
+
+                            <!-- Место встречи -->
+                            <div class="mb-3">
+                                <label for="meeting_point" class="form-label">Место встречи *</label>
+                                <input 
+                                    type="text" 
+                                    class="form-control" 
+                                    id="meeting_point" 
+                                    name="meeting_point" 
+                                    value="<%= formData.meeting_point || '' %>"
+                                    placeholder="Например: Площадь Революции, у памятника"
+                                    required
+                                >
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="excursion_image" class="form-label">Изображение экскурсии *</label>
+                                <input 
+                                    type="file" 
+                                    class="form-control" 
+                                    id="excursion_image" 
+                                    name="excursion_image"  <!-- 🎯 ДОЛЖНО БЫТЬ excursion_image -->
+                                    accept="image/*"
+                                    required
+                                >
+                            </div>
+
+                            <!-- Кнопки -->
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-primary">
+                                    🎯 Создать экскурсию
+                                </button>
+                                <a href="/users/guide-profile" class="btn btn-secondary">
+                                    ↩️ Назад в профиль
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Простой футер -->
+    <footer class="mt-5 py-4 bg-light">
+        <div class="container text-center">
+            <p class="mb-0 text-muted">&copy; 2024 TourGuide. Все права защищены.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

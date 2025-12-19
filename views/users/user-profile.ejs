@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .profile-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+        .profile-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+        .profile-info {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+        .user-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid rgba(255,255,255,0.3);
+        }
+        .user-details {
+            flex: 1;
+        }
+        .user-details h1 {
+            margin: 0 0 0.5rem 0;
+            font-size: 2rem;
+        }
+        .user-details p {
+            margin: 0;
+            opacity: 0.9;
+        }
+        .profile-actions {
+            position: absolute;
+            top: 50%;
+            right: 2rem;
+            transform: translateY(-50%);
+            display: flex;
+            gap: 1rem;
+        }
+        .btn-edit {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            padding: 0.7rem 1.5rem;
+            border: 2px solid rgba(255,255,255,0.5);
+            border-radius: 25px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+        .btn-edit:hover {
+            background: rgba(255,255,255,0.3);
+            border-color: rgba(255,255,255,0.8);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #3498db;
+            margin-bottom: 0.5rem;
+        }
+        .stat-label {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+        .section {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 1.5rem;
+        }
+        .section h2 {
+            margin-top: 0;
+            color: #2c3e50;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 0.5rem;
+        }
+        .btn-primary {
+            background: #3498db;
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            font-weight: bold;
+            transition: background 0.3s ease;
+        }
+        .btn-primary:hover {
+            background: #2980b9;
+        }
+        .booking-card {
+            border: 1px solid #eee;
+            border-radius: 6px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .booking-info h3 {
+            margin: 0 0 0.5rem 0;
+            color: #2c3e50;
+        }
+        .booking-meta {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+        .booking-status {
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .status-confirmed {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status-completed {
+            background: #e2e3e5;
+            color: #383d41;
+        }
+        .status-cancelled {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: #7f8c8d;
+        }
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+        .booking-price {
+            font-weight: bold;
+            color: #27ae60;
+            margin-top: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <%- include('../partials/header') %>
+
+    <main>
+        <div class="profile-container">
+            <!-- 🎯 Шапка профиля -->
+            <div class="profile-header">
+                <div class="profile-info">
+                    <img src="<%= user.avatar_url || '/images/default-avatar.jpg' %>" 
+                         alt="Аватар" 
+                         class="user-avatar"
+                         onerror="this.src='/images/default-avatar.jpg'">
+                    <div class="user-details">
+                        <h1><%= user.name %></h1>
+                        <p>📧 <%= user.email %></p>
+                        <% if (user.phone) { %>
+                            <p>📞 <%= user.phone %></p>
+                        <% } %>
+                        <p>🎯 Турист</p>
+                    </div>
+                </div>
+                <!-- 🆕 КНОПКА РЕДАКТИРОВАНИЯ В ПРАВОМ ВЕРХНЕМ УГЛУ -->
+                <div class="profile-actions">
+                    <a href="/users/profile/edit" class="btn-edit">
+                        ✏️ Редактировать профиль
+                    </a>
+                </div>
+            </div>
+
+            <!-- 📊 Статистика -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number"><%= stats.upcomingCount %></div>
+                    <div class="stat-label">Предстоящих экскурсий</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number"><%= stats.completedCount %></div>
+                    <div class="stat-label">Завершенных экскурсий</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number"><%= stats.totalReviews %></div>
+                    <div class="stat-label">Оставленных отзывов</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number"><%= stats.totalBookings %></div>
+                    <div class="stat-label">Всего бронирований</div>
+                </div>
+            </div>
+
+            <!-- 📅 Предстоящие экскурсии -->
+            <div class="section">
+                <h2>📅 Предстоящие экскурсии</h2>
+                <% if (upcomingBookings && upcomingBookings.length > 0) { %>
+                    <% upcomingBookings.forEach(booking => { %>
+                        <div class="booking-card">
+                            <div class="booking-info">
+                                <h3><%= booking.excursion_name %></h3>
+                                <div class="booking-meta">
+                                    🗓️ <%= new Date(booking.excursion_date).toLocaleDateString('ru-RU') %> | 
+                                    🕐 <%= booking.duration_hours %> ч | 
+                                    👥 <%= booking.participants %> чел |
+                                    👨‍🏫 <%= booking.guide_name %>
+                                </div>
+                                <div class="booking-price">
+                                    💰 <%= booking.total_price %> ₽
+                                </div>
+                            </div>
+                            <div class="booking-status status-<%= booking.status %>">
+                                <% 
+                                let statusText = '';
+                                switch(booking.status) {
+                                    case 'pending':
+                                        statusText = 'Ожидание';
+                                        break;
+                                    case 'confirmed':
+                                        statusText = 'Подтверждено';
+                                        break;
+                                    case 'completed':
+                                        statusText = 'Завершено';
+                                        break;
+                                    case 'cancelled':
+                                        statusText = 'Отменено';
+                                        break;
+                                    default:
+                                        statusText = booking.status;
+                                }
+                                %>
+                                <%= statusText %>
+                            </div>
+                        </div>
+                    <% }); %>
+                <% } else { %>
+                    <div class="empty-state">
+                        <div>📭</div>
+                        <h3>Нет предстоящих экскурсий</h3>
+                        <p>Забронируйте свою первую экскурсию!</p>
+                        <a href="/" class="btn-primary" style="margin-top: 1rem;">Найти экскурсии</a>
+                    </div>
+                <% } %>
+            </div>
+
+            <!-- 📝 История бронирований -->
+            <div class="section">
+                <h2>📝 История бронирований</h2>
+                <% if (pastBookings && pastBookings.length > 0) { %>
+                    <% pastBookings.forEach(booking => { %>
+                        <div class="booking-card">
+                            <div class="booking-info">
+                                <h3><%= booking.excursion_name %></h3>
+                                <div class="booking-meta">
+                                    🗓️ <%= new Date(booking.excursion_date).toLocaleDateString('ru-RU') %> | 
+                                    🕐 <%= booking.duration_hours %> ч | 
+                                    👥 <%= booking.participants %> чел |
+                                    👨‍🏫 <%= booking.guide_name %>
+                                </div>
+                                <div class="booking-price">
+                                    💰 <%= booking.total_price %> ₽
+                                </div>
+                            </div>
+                            <div class="booking-status status-<%= booking.status %>">
+                                <% 
+                                let statusText = '';
+                                switch(booking.status) {
+                                    case 'pending':
+                                        statusText = 'Ожидание';
+                                        break;
+                                    case 'confirmed':
+                                        statusText = 'Подтверждено';
+                                        break;
+                                    case 'completed':
+                                        statusText = 'Завершено';
+                                        break;
+                                    case 'cancelled':
+                                        statusText = 'Отменено';
+                                        break;
+                                    default:
+                                        statusText = booking.status;
+                                }
+                                %>
+                                <%= statusText %>
+                            </div>
+                        </div>
+                    <% }); %>
+                <% } else { %>
+                    <div class="empty-state">
+                        <div>📖</div>
+                        <h3>История бронирований пуста</h3>
+                        <p>Здесь появятся ваши завершенные экскурсии</p>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

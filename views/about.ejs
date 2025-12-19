@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .about-container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+        .about-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+        .about-title {
+            font-size: 2.5rem;
+            color: #2c3e50;
+            margin-bottom: 1rem;
+        }
+        .about-subtitle {
+            font-size: 1.2rem;
+            color: #7f8c8d;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+        .project-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+            border-left: 5px solid #3498db;
+        }
+        .project-card h2 {
+            color: #2c3e50;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .project-card p {
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+        .features-list {
+            list-style: none;
+            padding: 0;
+        }
+        .features-list li {
+            padding: 0.5rem 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .features-list li::before {
+            content: "✅";
+        }
+        .tech-stack {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        .tech-tag {
+            background: #3498db;
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+        .author-note {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 8px;
+            border-left: 4px solid #e74c3c;
+            margin-top: 2rem;
+        }
+        .author-note h3 {
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+        .cta-simple {
+            text-align: center;
+            margin-top: 2rem;
+        }
+        .btn-simple {
+            display: inline-block;
+            background: #3498db;
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: background 0.3s ease;
+        }
+        .btn-simple:hover {
+            background: #2980b9;
+        }
+    </style>
+</head>
+<body>
+    <%- include('partials/header') %>
+
+    <main>
+        <div class="about-container">
+            <!-- 🎯 Заголовок -->
+            <div class="about-header">
+                <h1 class="about-title">О проекте TourGuide</h1>
+                <p class="about-subtitle">
+                    Веб-приложение для поиска и бронирования экскурсоводов, 
+                    которое я разрабатываю в рамках обучения
+                </p>
+            </div>
+
+            <!-- 💡 Идея проекта -->
+            <div class="project-card">
+                <h2>💡 Что это такое?</h2>
+                <p>
+                    TourGuide - это платформа, где туристы могут находить профессиональных гидов 
+                    и бронировать экскурсии онлайн. Гиды могут создавать свои профили и предлагать 
+                    уникальные маршруты.
+                </p>
+            </div>
+
+            <!-- 🚀 Основные функции -->
+            <div class="project-card">
+                <h2>🚀 Что умеет приложение?</h2>
+                <ul class="features-list">
+                    <li>Регистрация и авторизация пользователей</li>
+                    <li>Поиск гидов по городу, тематике и рейтингу</li>
+                    <li>Бронирование экскурсий онлайн</li>
+                    <li>Личные кабинеты для туристов и гидов</li>
+                    <li>Система отзывов и рейтингов</li>
+                    <li>Обмен сообщениями между пользователями</li>
+                </ul>
+            </div>
+
+            <!-- 💻 Технологии -->
+            <div class="project-card">
+                <h2>💻 Технологии</h2>
+                <p>В разработке использую:</p>
+                <div class="tech-stack">
+                    <span class="tech-tag">Node.js</span>
+                    <span class="tech-tag">Express.js</span>
+                    <span class="tech-tag">MySQL</span>
+                    <span class="tech-tag">EJS</span>
+                    <span class="tech-tag">Docker</span>
+                    <span class="tech-tag">JavaScript</span>
+                    <span class="tech-tag">CSS3</span>
+                    <span class="tech-tag">HTML5</span>
+                </div>
+            </div>
+
+            <div class="author-note">
+                <h3>📝 О проекте</h3>
+                <p>
+                    TourGuide - мой учебный проект по созданию полноценного веб-приложения. 
+                    Здесь я отрабатываю весь цикл разработки: от проектирования базы данных 
+                    до создания пользовательского интерфейса.
+                </p>
+            </div>
+
+            <!-- 🎯 Призыв к действию -->
+            <div class="cta-simple">
+                <% if (user) { %>
+                    <a href="/" class="btn-simple">Найти экскурсии</a>
+                <% } else { %>
+                    <a href="/users/register" class="btn-simple">Присоединиться</a>
+                <% } %>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2024 TourGuide. Учебный проект.</p>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Заполнение профиля гида</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .setup-container {
+            max-width: 600px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+        }
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        .btn-primary {
+            background: #3498db;
+            color: white;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 1.1rem;
+            font-weight: bold;
+            transition: background 0.3s ease;
+        }
+        .btn-primary:hover {
+            background: #2980b9;
+        }
+        .language-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+        .language-tag {
+            background: #e8f4fd;
+            color: #3498db;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+        .language-tag.selected {
+            background: #3498db;
+            color: white;
+            border-color: #2980b9;
+        }
+        .form-section {
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid #eee;
+        }
+        .form-section h3 {
+            color: #2c3e50;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <%- include('../partials/header') %>
+
+    <main>
+        <div class="setup-container">
+            <h1 style="text-align: center; margin-bottom: 2rem; color: #2c3e50;">
+                🎯 Заполните профиль гида
+            </h1>
+            
+            <% if (error) { %>
+                <div style="background: #fadbd8; color: #e74c3c; padding: 1rem; border-radius: 6px; margin-bottom: 1.5rem;">
+                    <%= error %>
+                </div>
+            <% } %>
+
+            <form method="POST" action="/users/complete-guide-setup">
+                <!-- 📝 Основная информация -->
+                <div class="form-section">
+                    <h3>📝 О себе</h3>
+                    <div class="form-group">
+                        <label for="description">Расскажите о себе:</label>
+                        <textarea id="description" name="description" required placeholder="Ваш опыт, специализация, почему стоит выбрать именно вас..."></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="specialization">Специализация:</label>
+                        <select id="specialization" name="specialization" required>
+                            <option value="">Выберите специализацию</option>
+                            <option value="История">История</option>
+                            <option value="Архитектура">Архитектура</option>
+                            <option value="Искусство">Искусство</option>
+                            <option value="Гастрономия">Гастрономия</option>
+                            <option value="Природа">Природа</option>
+                            <option value="Приключения">Приключения</option>
+                            <option value="Для детей">Для детей</option>
+                            <option value="Фотография">Фотография</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 💼 Опыт работы -->
+                <div class="form-section">
+                    <h3>💼 Опыт работы</h3>
+                    <div class="form-group">
+                        <label for="experience_years">Опыт работы (лет):</label>
+                        <input type="number" id="experience_years" name="experience_years" min="0" max="50" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="tours_completed">Проведено экскурсий:</label>
+                        <input type="number" id="tours_completed" name="tours_completed" min="0" value="0">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="hourly_rate">Ставка за час (₽):</label>
+                        <input type="number" id="hourly_rate" name="hourly_rate" min="0" step="100" required>
+                    </div>
+                </div>
+
+                <!-- 🎓 Образование -->
+                <div class="form-section">
+                    <h3>🎓 Образование</h3>
+                    <div class="form-group">
+                        <label for="education">Образование и квалификации:</label>
+                        <textarea id="education" name="education" placeholder="Ваше образование, курсы, сертификаты..."></textarea>
+                    </div>
+                </div>
+
+                <!-- 🌐 Языки -->
+                <div class="form-section">
+                    <h3>🌐 Владение языками</h3>
+                    <div class="form-group">
+                        <label>Выберите языки, которыми владеете:</label>
+                        <div class="language-tags">
+                            <span class="language-tag" data-lang="Русский">Русский</span>
+                            <span class="language-tag" data-lang="Английский">Английский</span>
+                            <span class="language-tag" data-lang="Французский">Французский</span>
+                            <span class="language-tag" data-lang="Немецкий">Немецкий</span>
+                            <span class="language-tag" data-lang="Испанский">Испанский</span>
+                            <span class="language-tag" data-lang="Китайский">Китайский</span>
+                            <span class="language-tag" data-lang="Японский">Японский</span>
+                        </div>
+                        <input type="hidden" id="languages" name="languages" required>
+                    </div>
+                </div>
+
+                <!-- 📞 Контакты -->
+                <div class="form-section">
+                    <h3>📞 Контактная информация</h3>
+                    <div class="form-group">
+                        <label for="phone">Телефон:</label>
+                        <input type="tel" id="phone" name="phone" placeholder="+7 (XXX) XXX-XX-XX" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary">✅ Сохранить профиль гида</button>
+            </form>
+        </div>
+    </main>
+
+    <script>
+        // Обработка выбора языков
+        const languageTags = document.querySelectorAll('.language-tag');
+        const languagesInput = document.getElementById('languages');
+        const selectedLanguages = [];
+
+        languageTags.forEach(tag => {
+            tag.addEventListener('click', function() {
+                const lang = this.getAttribute('data-lang');
+                
+                if (this.classList.contains('selected')) {
+                    // Удаляем язык
+                    this.classList.remove('selected');
+                    const index = selectedLanguages.indexOf(lang);
+                    if (index > -1) {
+                        selectedLanguages.splice(index, 1);
+                    }
+                } else {
+                    // Добавляем язык
+                    this.classList.add('selected');
+                    selectedLanguages.push(lang);
+                }
+                
+                // Обновляем скрытое поле
+                languagesInput.value = JSON.stringify(selectedLanguages);
+            });
+        });
+
+        // Автовыбор русского языка
+        document.querySelector('[data-lang="Русский"]').click();
+    </script>
+</body>
+</html>

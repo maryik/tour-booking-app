@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .profile-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+        .profile-header {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+        .profile-info {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+        .user-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid rgba(255,255,255,0.3);
+        }
+        .user-details {
+            flex: 1;
+        }
+        .user-details h1 {
+            margin: 0 0 0.5rem 0;
+            font-size: 2rem;
+        }
+        .user-details p {
+            margin: 0;
+            opacity: 0.9;
+        }
+        .profile-actions {
+            position: absolute;
+            top: 50%;
+            right: 2rem;
+            transform: translateY(-50%);
+            display: flex;
+            gap: 1rem;
+        }
+        .btn-edit {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            padding: 0.7rem 1.5rem;
+            border: 2px solid rgba(255,255,255,0.5);
+            border-radius: 25px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+        .btn-edit:hover {
+            background: rgba(255,255,255,0.3);
+            border-color: rgba(255,255,255,0.8);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #e74c3c;
+            margin-bottom: 0.5rem;
+        }
+        .stat-label {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+        .section {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 1.5rem;
+        }
+        .section h2 {
+            margin-top: 0;
+            color: #2c3e50;
+            border-bottom: 2px solid #e74c3c;
+            padding-bottom: 0.5rem;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .btn-primary {
+            background: #3498db;
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            font-weight: bold;
+            transition: background 0.3s ease;
+        }
+        .btn-primary:hover {
+            background: #2980b9;
+        }
+        .btn-success {
+            background: #27ae60;
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            font-weight: bold;
+            transition: background 0.3s ease;
+        }
+        .btn-success:hover {
+            background: #219a52;
+        }
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            font-weight: bold;
+            transition: background 0.3s ease;
+        }
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+        .excursion-card, .booking-card {
+            border: 1px solid #eee;
+            border-radius: 6px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            position: relative;
+        }
+        .excursion-header, .booking-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+        .excursion-title, .booking-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #2c3e50;
+            margin: 0;
+        }
+        .excursion-price, .booking-price {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #27ae60;
+        }
+        .excursion-meta, .booking-meta {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+        .status-badge {
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        .status-active {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .status-confirmed {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+        .status-completed {
+            background: #e8f5e8;
+            color: #2e7d32;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: #7f8c8d;
+        }
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+        .booking-actions, .excursion-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+        .btn-small {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.8rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn-approve {
+            background: #27ae60;
+            color: white;
+        }
+        .btn-approve:hover {
+            background: #219a52;
+        }
+        .btn-reject {
+            background: #e74c3c;
+            color: white;
+        }
+        .btn-reject:hover {
+            background: #c0392b;
+        }
+        .btn-complete {
+            background: #2e7d32;
+            color: white;
+        }
+        .btn-complete:hover {
+            background: #1b5e20;
+        }
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+        .alert {
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+            font-weight: bold;
+        }
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        /* 🆕 Стили для отзывов */
+        .reviews-container {
+            margin-top: 1rem;
+        }
+        .review-card {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-left: 4px solid #3498db;
+        }
+        .review-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+        .review-user {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .user-avatar-small {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        .review-rating {
+            color: #ffc107;
+            font-weight: bold;
+        }
+        .review-date {
+            color: #666;
+            font-size: 0.8rem;
+        }
+        .review-comment {
+            color: #333;
+            line-height: 1.4;
+            margin-bottom: 0.5rem;
+        }
+        .no-reviews {
+            text-align: center;
+            color: #666;
+            padding: 2rem;
+        }
+        .rating-summary {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        .average-rating {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #ffc107;
+        }
+        .reviews-count {
+            color: #666;
+            font-size: 1rem;
+        }
+        .rating-stars {
+            display: flex;
+            gap: 2px;
+        }
+        .star {
+            font-size: 1.2rem;
+        }
+
+        /* 🆕 Стили для загрузки отзывов */
+        .reviews-loading {
+            text-align: center;
+            padding: 2rem;
+            color: #666;
+        }
+        .load-more-btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            margin: 1rem auto;
+            display: block;
+            transition: background 0.3s ease;
+        }
+        .load-more-btn:hover {
+            background: #2980b9;
+        }
+        .load-more-btn:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <%- include('../partials/header') %>
+
+    <main>
+        <div class="profile-container">
+            <!-- 🎯 Шапка профиля -->
+            <div class="profile-header">
+                <div class="profile-info">
+                    <img src="<%= user.avatar_url || '/images/default-avatar.jpg' %>" 
+                         alt="Аватар" 
+                         class="user-avatar"
+                         onerror="this.src='/images/default-avatar.jpg'">
+                    <div class="user-details">
+                        <h1><%= user.name %></h1>
+                        <p>📧 <%= user.email %></p>
+                        <% if (guide && guide.phone) { %>
+                            <p>📞 <%= guide.phone %></p>
+                        <% } %>
+                        <% if (guide && guide.experience_years) { %>
+                            <p>⏱️ Опыт работы: <%= guide.experience_years %> лет</p>
+                        <% } %>
+                        <!-- 🆕 Рейтинг гида -->
+                        <div id="guideRatingSummary">
+                            <div class="reviews-loading">
+                                Загрузка рейтинга...
+                            </div>
+                        </div>
+                        <p>🎯 Профессиональный экскурсовод</p>
+                    </div>
+                </div>
+                <div class="profile-actions">
+                    <a href="/users/profile/edit" class="btn-edit">
+                        ✏️ Редактировать профиль
+                    </a>
+                </div>
+            </div>
+
+            <!-- 📊 Статистика -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number"><%= stats.totalExcursions %></div>
+                    <div class="stat-label">Созданных экскурсий</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number"><%= stats.pendingBookings %></div>
+                    <div class="stat-label">Новых заявок</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number"><%= stats.approvedBookings %></div>
+                    <div class="stat-label">Подтвержденных</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number"><%= stats.completedBookings %></div>
+                    <div class="stat-label">Завершенных туров</div>
+                </div>
+            </div>
+
+            <!-- 🎯 Быстрые действия -->
+            <div class="section">
+                <h2>🚀 Быстрые действия</h2>
+                <div class="action-buttons">
+                    <a href="/users/create-excursion" class="btn-primary">➕ Создать экскурсию</a>
+                    <a href="/users/completed-excursions" class="btn-success">📊 Архив экскурсий</a>
+                </div>
+            </div>
+
+            <!-- 🎯 Мои экскурсии -->
+            <div class="section">
+                <h2>🎯 Мои экскурсии</h2>
+                <% if (excursions && excursions.length > 0) { %>
+                    <% excursions.forEach(excursion => { %>
+                        <div class="excursion-card">
+                            <div class="excursion-header">
+                                <h3 class="excursion-title"><%= excursion.title %></h3>
+                                <div class="excursion-price"><%= excursion.price %> ₽</div>
+                            </div>
+                            <div class="excursion-meta">
+                                <span>📍 <%= excursion.city %></span> • 
+                                <span>⏱️ <%= excursion.duration_hours %> ч</span> • 
+                                <span class="status-badge status-active">Активна</span>
+                            </div>
+                            <p><%= excursion.description.substring(0, 100) %>...</p>
+                            
+                            <!-- 🆕 Кнопки управления экскурсией -->
+                            <div class="excursion-actions">
+                                <a href="/excursions/<%= excursion.id %>/edit" class="btn-small btn-primary">
+                                    ✏️ Редактировать
+                                </a>
+                                <button class="btn-small btn-complete complete-excursion-btn" 
+                                        data-excursion-id="<%= excursion.id %>"
+                                        data-excursion-title="<%= excursion.title %>">
+                                    ✅ Завершить экскурсию
+                                </button>
+                            </div>
+                        </div>
+                    <% }); %>
+                <% } else { %>
+                    <div class="empty-state">
+                        <div>🗺️</div>
+                        <h3>У вас пока нет созданных экскурсий</h3>
+                        <p>Создайте свою первую экскурсию и начните принимать туристов!</p>
+                        <a href="/users/create-excursion" class="btn-primary" style="margin-top: 1rem;">Создать экскурсию</a>
+                    </div>
+                <% } %>
+            </div>
+
+            <!-- 📥 Новые заявки -->
+            <div class="section">
+                <h2>📥 Новые заявки на бронирование</h2>
+                <div id="alertsContainer"></div>
+                <% if (newBookings && newBookings.length > 0) { %>
+                    <% newBookings.forEach(booking => { %>
+                        <div class="booking-card" id="booking-<%= booking.id %>">
+                            <div class="booking-header">
+                                <h3 class="booking-title"><%= booking.excursion_name %></h3>
+                                <div class="booking-price"><%= booking.total_price %> ₽</div>
+                            </div>
+                            <div class="booking-meta">
+                                <span>👤 <%= booking.tourist_name %></span> • 
+                                <span>🗓️ <%= new Date(booking.booking_date).toLocaleDateString('ru-RU') %></span> • 
+                                <span>👥 <%= booking.participants %> чел</span> • 
+                                <span class="status-badge status-pending">Ожидание</span>
+                            </div>
+                            <% if (booking.special_requests) { %>
+                                <p><strong>Особые пожелания:</strong> <%= booking.special_requests %></p>
+                            <% } %>
+                            <div class="booking-actions">
+                                <button class="btn-small btn-approve" 
+                                        data-booking-id="<%= booking.id %>">
+                                    ✅ Подтвердить
+                                </button>
+                                <button class="btn-small btn-reject" 
+                                        data-booking-id="<%= booking.id %>">
+                                    ❌ Отклонить
+                                </button>
+                            </div>
+                        </div>
+                    <% }); %>
+                <% } else { %>
+                    <div class="empty-state">
+                        <div>📭</div>
+                        <h3>Нет новых заявок</h3>
+                        <p>Здесь появятся заявки от туристов на ваши экскурсии</p>
+                    </div>
+                <% } %>
+            </div>
+
+            <!-- 📋 Подтвержденные бронирования -->
+            <div class="section">
+                <h2>📋 Подтвержденные бронирования</h2>
+                <div id="confirmedBookingsContainer">
+                    <div class="reviews-loading">
+                        Загрузка подтвержденных бронирований...
+                    </div>
+                </div>
+            </div>
+
+            <!-- ⭐ Отзывы -->
+            <div class="section">
+                <h2>⭐ Отзывы туристов</h2>
+                
+                <!-- 🆕 Статистика отзывов -->
+                <div id="reviewsStatsContainer">
+                    <div class="reviews-loading">
+                        Загрузка отзывов...
+                    </div>
+                </div>
+
+                <!-- 🆕 Список отзывов -->
+                <div class="reviews-container" id="reviewsListContainer">
+                    <!-- Отзывы будут загружены через JavaScript -->
+                </div>
+
+                <!-- 🆕 Кнопка загрузки еще -->
+                <button id="loadMoreReviews" class="load-more-btn" style="display: none;">
+                    📥 Загрузить еще отзывы
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // 🆕 Переменные для пагинации отзывов
+        let currentPage = 1;
+        const reviewsPerPage = 5;
+        let hasMoreReviews = true;
+        const guideId = <%= guide ? guide.id : 'null' %>;
+
+        // 🆕 Функция загрузки отзывов гида
+        async function loadGuideReviews(page = 1) {
+            if (!guideId) {
+                console.error('ID гида не найден');
+                return;
+            }
+
+            try {
+                const reviewsListContainer = document.getElementById('reviewsListContainer');
+                const loadMoreBtn = document.getElementById('loadMoreReviews');
+                
+                if (page === 1) {
+                    reviewsListContainer.innerHTML = '<div class="reviews-loading">Загрузка отзывов...</div>';
+                    loadMoreBtn.style.display = 'none';
+                } else {
+                    loadMoreBtn.disabled = true;
+                    loadMoreBtn.textContent = 'Загрузка...';
+                }
+
+                const response = await fetch(`/reviews/guide/${guideId}?page=${page}&limit=${reviewsPerPage}`);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const result = await response.json();
+
+                if (result.success) {
+                    displayReviews(result.reviews, result.stats, page);
+                    updateRatingSummary(result.stats);
+                    
+                    // Проверяем есть ли еще отзывы
+                    hasMoreReviews = result.reviews.length === reviewsPerPage;
+                    if (hasMoreReviews) {
+                        loadMoreBtn.style.display = 'block';
+                        loadMoreBtn.disabled = false;
+                        loadMoreBtn.textContent = '📥 Загрузить еще отзывы';
+                    } else {
+                        loadMoreBtn.style.display = 'none';
+                    }
+                } else {
+                    throw new Error(result.error || 'Не удалось загрузить отзывы');
+                }
+
+            } catch (error) {
+                console.error('Ошибка загрузки отзывов:', error);
+                const reviewsListContainer = document.getElementById('reviewsListContainer');
+                reviewsListContainer.innerHTML = `
+                    <div class="alert alert-error">
+                        ❌ Ошибка загрузки отзывов: ${error.message}
+                    </div>
+                `;
+                document.getElementById('loadMoreReviews').style.display = 'none';
+            }
+        }
+
+        // 🆕 Функция отображения отзывов
+        function displayReviews(reviews, stats, page) {
+            const reviewsListContainer = document.getElementById('reviewsListContainer');
+            const reviewsStatsContainer = document.getElementById('reviewsStatsContainer');
+            
+            if (page === 1) {
+                // Первая загрузка - очищаем контейнер
+                reviewsListContainer.innerHTML = '';
+                
+                // Обновляем статистику
+                if (stats && stats.totalReviews > 0) {
+                    reviewsStatsContainer.innerHTML = `
+                        <div class="rating-summary">
+                            <div class="average-rating">
+                                ⭐ ${stats.averageRating.toFixed(1)}
+                            </div>
+                            <div class="reviews-count">
+                                На основе ${stats.totalReviews} отзывов
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    reviewsStatsContainer.innerHTML = '';
+                }
+            }
+
+            if (!reviews || reviews.length === 0) {
+                if (page === 1) {
+                    reviewsListContainer.innerHTML = `
+                        <div class="empty-state">
+                            <div>💬</div>
+                            <h3>Пока нет отзывов</h3>
+                            <p>После проведения экскурсий туристы смогут оставить отзывы</p>
+                        </div>
+                    `;
+                }
+                return;
+            }
+
+            let html = '';
+            reviews.forEach(review => {
+                const date = review.created_at ? new Date(review.created_at).toLocaleDateString('ru-RU', { 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric' 
+                }) : 'Дата не указана';
+                
+                const stars = '⭐'.repeat(review.rating) + '☆'.repeat(5 - review.rating);
+                
+                html += `
+                    <div class="review-card">
+                        <div class="review-header">
+                            <div class="review-user">
+                                <img src="${review.user_avatar || '/images/default-avatar.jpg'}" 
+                                     alt="${review.user_name}" 
+                                     class="user-avatar-small"
+                                     onerror="this.src='/images/default-avatar.jpg'">
+                                <strong>${review.user_name || 'Аноним'}</strong>
+                            </div>
+                            <div class="review-rating">
+                                ${stars} (${review.rating}/5)
+                            </div>
+                        </div>
+                        <div class="review-comment">
+                            ${review.comment || 'Без комментария'}
+                        </div>
+                        <div class="review-date">
+                            ${date}
+                        </div>
+                    </div>
+                `;
+            });
+
+            if (page === 1) {
+                reviewsListContainer.innerHTML = html;
+            } else {
+                reviewsListContainer.innerHTML += html;
+            }
+        }
+
+        // 🆕 Функция обновления рейтинга в шапке
+        function updateRatingSummary(stats) {
+            const guideRatingSummary = document.getElementById('guideRatingSummary');
+            
+            if (stats && stats.totalReviews > 0) {
+                guideRatingSummary.innerHTML = `
+                    <div class="rating-summary" style="background: transparent; padding: 0; margin: 0.5rem 0;">
+                        <div class="average-rating">
+                            ⭐ ${stats.averageRating.toFixed(1)}
+                        </div>
+                        <div class="reviews-count">
+                            (${stats.totalReviews} отзывов)
+                        </div>
+                    </div>
+                `;
+            } else {
+                guideRatingSummary.innerHTML = `
+                    <div style="margin: 0.5rem 0;">
+                        <span style="color: rgba(255,255,255,0.8);">⭐ Пока нет отзывов</span>
+                    </div>
+                `;
+            }
+        }
+
+        // 🆕 Функция загрузки следующих отзывов
+        function loadMoreReviews() {
+            currentPage++;
+            loadGuideReviews(currentPage);
+        }
+
+        // 🆕 Функция загрузки подтвержденных бронирований
+        async function loadConfirmedBookings() {
+            try {
+                const container = document.getElementById('confirmedBookingsContainer');
+                container.innerHTML = '<div class="reviews-loading">Загрузка подтвержденных бронирований...</div>';
+                
+                const response = await fetch('/users/confirmed-bookings');
+                const result = await response.json();
+                
+                if (result.success) {
+                    displayConfirmedBookings(result.bookings);
+                } else {
+                    throw new Error(result.error || 'Не удалось загрузить бронирования');
+                }
+            } catch (error) {
+                console.error('Ошибка загрузки подтвержденных бронирований:', error);
+                const container = document.getElementById('confirmedBookingsContainer');
+                container.innerHTML = `
+                    <div class="alert alert-error">
+                        ❌ Ошибка загрузки подтвержденных бронирований: ${error.message}
+                    </div>
+                `;
+            }
+        }
+
+        // 🆕 Функция отображения подтвержденных бронирований
+        function displayConfirmedBookings(bookings) {
+            const container = document.getElementById('confirmedBookingsContainer');
+            
+            if (!bookings || bookings.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div>📋</div>
+                        <h3>Нет подтвержденных бронирований</h3>
+                        <p>Здесь появятся бронирования, готовые к проведению</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '';
+            bookings.forEach(booking => {
+                html += `
+                    <div class="booking-card" id="confirmed-booking-${booking.id}">
+                        <div class="booking-header">
+                            <h3 class="booking-title">${booking.excursion_name}</h3>
+                            <div class="booking-price">${booking.total_price} ₽</div>
+                        </div>
+                        <div class="booking-meta">
+                            <span>👤 ${booking.tourist_name}</span> • 
+                            <span>🗓️ ${new Date(booking.booking_date).toLocaleDateString('ru-RU')}</span> • 
+                            <span>👥 ${booking.participants} чел</span> • 
+                            <span class="status-badge status-confirmed">Подтверждено</span>
+                        </div>
+                        ${booking.special_requests ? `
+                            <p><strong>Особые пожелания:</strong> ${booking.special_requests}</p>
+                        ` : ''}
+                        <div class="booking-actions">
+                            <button class="btn-small btn-complete complete-booking-btn" 
+                                    data-booking-id="${booking.id}">
+                                ✅ Завершить тур
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+        }
+
+        // 🆕 Функция завершения экскурсии
+        async function completeExcursion(excursionId, excursionTitle) {
+            if (!confirm(`Вы уверены, что хотите завершить экскурсию "${excursionTitle}"? После завершения она будет перемещена в архив и станет неактивной.`)) {
+                return;
+            }
+            
+            try {
+                const button = document.querySelector(`[data-excursion-id="${excursionId}"]`);
+                button.classList.add('loading');
+                button.disabled = true;
+                button.textContent = 'Завершение...';
+                
+                const response = await fetch(`/users/excursions/${excursionId}/complete`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+
+                const result = await response.json();
+                
+                if (response.ok) {
+                    showAlert('✅ Экскурсия успешно завершена!', 'success');
+                    // Обновляем страницу через секунду
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1000);
+                } else {
+                    showAlert(`❌ Ошибка: ${result.error}`, 'error');
+                    button.classList.remove('loading');
+                    button.disabled = false;
+                    button.textContent = '✅ Завершить экскурсию';
+                }
+                
+            } catch (error) {
+                console.error('Ошибка при завершении экскурсии:', error);
+                showAlert('❌ Ошибка сети при завершении экскурсии', 'error');
+                const button = document.querySelector(`[data-excursion-id="${excursionId}"]`);
+                if (button) {
+                    button.classList.remove('loading');
+                    button.disabled = false;
+                    button.textContent = '✅ Завершить экскурсию';
+                }
+            }
+        }
+
+        // 🆕 Функция завершения бронирования
+        async function completeBooking(bookingId) {
+            if (!confirm('Отметить это бронирование как завершенное? Тур будет считаться проведенным.')) {
+                return;
+            }
+            
+            try {
+                const button = document.querySelector(`[data-booking-id="${bookingId}"]`);
+                button.classList.add('loading');
+                button.disabled = true;
+                button.textContent = 'Завершение...';
+                
+                const response = await fetch(`/users/bookings/${bookingId}/complete`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+
+                const result = await response.json();
+                
+                if (response.ok) {
+                    showAlert('✅ Тур отмечен как завершенный!', 'success');
+                    // Удаляем карточку бронирования
+                    const bookingCard = document.getElementById(`confirmed-booking-${bookingId}`);
+                    if (bookingCard) {
+                        bookingCard.style.opacity = '0';
+                        setTimeout(() => {
+                            bookingCard.remove();
+                            updateStats();
+                        }, 300);
+                    }
+                } else {
+                    showAlert(`❌ Ошибка: ${result.error}`, 'error');
+                    button.classList.remove('loading');
+                    button.disabled = false;
+                    button.textContent = '✅ Завершить тур';
+                }
+                
+            } catch (error) {
+                console.error('Ошибка при завершении бронирования:', error);
+                showAlert('❌ Ошибка сети при завершении бронирования', 'error');
+                const button = document.querySelector(`[data-booking-id="${bookingId}"]`);
+                if (button) {
+                    button.classList.remove('loading');
+                    button.disabled = false;
+                    button.textContent = '✅ Завершить тур';
+                }
+            }
+        }
+
+        // Существующие функции для бронирований
+        function showAlert(message, type = 'success') {
+            const alertsContainer = document.getElementById('alertsContainer');
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type}`;
+            alert.textContent = message;
+            alertsContainer.appendChild(alert);
+            
+            setTimeout(() => {
+                alert.remove();
+            }, 5000);
+        }
+
+        function setButtonsLoading(bookingId, loading) {
+            const bookingCard = document.getElementById(`booking-${bookingId}`);
+            if (!bookingCard) return;
+            
+            const buttons = bookingCard.querySelectorAll('button');
+            buttons.forEach(button => {
+                if (loading) {
+                    button.classList.add('loading');
+                    button.disabled = true;
+                } else {
+                    button.classList.remove('loading');
+                    button.disabled = false;
+                }
+            });
+        }
+
+        async function approveBooking(bookingId) {
+            try {
+                console.log('Подтверждение бронирования:', bookingId);
+                setButtonsLoading(bookingId, true);
+                
+                const response = await fetch(`/users/bookings/${bookingId}/approve`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+
+                const result = await response.json();
+                
+                if (response.ok) {
+                    showAlert('✅ Бронирование успешно подтверждено!', 'success');
+                    const bookingCard = document.getElementById(`booking-${bookingId}`);
+                    if (bookingCard) {
+                        bookingCard.style.opacity = '0';
+                        setTimeout(() => {
+                            bookingCard.remove();
+                            updateStats();
+                        }, 300);
+                    }
+                } else {
+                    showAlert(`❌ Ошибка: ${result.error}`, 'error');
+                    setButtonsLoading(bookingId, false);
+                }
+                
+            } catch (error) {
+                console.error('Ошибка при подтверждении бронирования:', error);
+                showAlert('❌ Ошибка сети при подтверждении бронирования', 'error');
+                setButtonsLoading(bookingId, false);
+            }
+        }
+
+        async function rejectBooking(bookingId) {
+            if (!confirm('Вы уверены, что хотите отклонить эту заявку?')) {
+                return;
+            }
+            
+            try {
+                console.log('Отклонение бронирования:', bookingId);
+                setButtonsLoading(bookingId, true);
+                
+                const response = await fetch(`/users/bookings/${bookingId}/reject`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+
+                const result = await response.json();
+                
+                if (response.ok) {
+                    showAlert('❌ Бронирование отклонено', 'success');
+                    const bookingCard = document.getElementById(`booking-${bookingId}`);
+                    if (bookingCard) {
+                        bookingCard.style.opacity = '0';
+                        setTimeout(() => {
+                            bookingCard.remove();
+                            updateStats();
+                        }, 300);
+                    }
+                } else {
+                    showAlert(`❌ Ошибка: ${result.error}`, 'error');
+                    setButtonsLoading(bookingId, false);
+                }
+                
+            } catch (error) {
+                console.error('Ошибка при отклонении бронирования:', error);
+                showAlert('❌ Ошибка сети при отклонении бронирования', 'error');
+                setButtonsLoading(bookingId, false);
+            }
+        }
+
+        function updateStats() {
+            setTimeout(() => {
+                window.location.reload();
+            }, 1000);
+        }
+
+        // Инициализация при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            // Загружаем отзывы при загрузке страницы
+            if (guideId) {
+                loadGuideReviews(1);
+            }
+
+            // Загружаем подтвержденные бронирования
+            loadConfirmedBookings();
+
+            // Обработчики событий для кнопок
+            document.addEventListener('click', function(e) {
+                if (e.target.classList.contains('btn-approve')) {
+                    const bookingId = e.target.getAttribute('data-booking-id');
+                    approveBooking(bookingId);
+                }
+                
+                if (e.target.classList.contains('btn-reject')) {
+                    const bookingId = e.target.getAttribute('data-booking-id');
+                    rejectBooking(bookingId);
+                }
+                
+                if (e.target.classList.contains('complete-excursion-btn')) {
+                    const excursionId = e.target.getAttribute('data-excursion-id');
+                    const excursionTitle = e.target.getAttribute('data-excursion-title');
+                    completeExcursion(excursionId, excursionTitle);
+                }
+                
+                if (e.target.classList.contains('complete-booking-btn')) {
+                    const bookingId = e.target.getAttribute('data-booking-id');
+                    completeBooking(bookingId);
+                }
+                
+                if (e.target.id === 'loadMoreReviews') {
+                    loadMoreReviews();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

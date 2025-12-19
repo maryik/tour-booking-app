@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .archive-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+        .page-header {
+            background: linear-gradient(135deg, #27ae60 0%, #219a52 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        .page-header h1 {
+            margin: 0 0 1rem 0;
+            font-size: 2.5rem;
+        }
+        .page-header p {
+            margin: 0;
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            padding: 0.7rem 1.5rem;
+            border: 2px solid rgba(255,255,255,0.5);
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+        }
+        .back-button:hover {
+            background: rgba(255,255,255,0.3);
+            border-color: rgba(255,255,255,0.8);
+            transform: translateY(-2px);
+        }
+        .stats-overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #27ae60;
+            margin-bottom: 0.5rem;
+        }
+        .stat-label {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+        .filters-section {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+        .filters-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        .filters-header h2 {
+            margin: 0;
+            color: #2c3e50;
+        }
+        .filters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+        }
+        .filter-group label {
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            color: #2c3e50;
+        }
+        .filter-select, .filter-input {
+            padding: 0.7rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        .filter-select:focus, .filter-input:focus {
+            outline: none;
+            border-color: #27ae60;
+        }
+        .excursions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .excursion-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .excursion-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        .excursion-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+        .excursion-content {
+            padding: 1.5rem;
+        }
+        .excursion-header {
+            display: flex;
+            justify-content: between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+        .excursion-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #2c3e50;
+            margin: 0;
+            flex: 1;
+        }
+        .excursion-price {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #27ae60;
+            margin-left: 1rem;
+        }
+        .excursion-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            background: #f8f9fa;
+            padding: 0.3rem 0.7rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: #5a6c7d;
+        }
+        .excursion-stats {
+            background: #e8f5e8;
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+        }
+        .stats-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+        .stats-row:last-child {
+            margin-bottom: 0;
+        }
+        .stat-label-small {
+            color: #5a6c7d;
+            font-weight: 500;
+        }
+        .stat-value {
+            color: #2c3e50;
+            font-weight: bold;
+        }
+        .completed-date {
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #e0e0e0;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #7f8c8d;
+        }
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+        .empty-state h3 {
+            margin: 0 0 1rem 0;
+            color: #5a6c7d;
+        }
+        .empty-state p {
+            margin: 0 0 2rem 0;
+        }
+        .loading-state {
+            text-align: center;
+            padding: 3rem;
+            color: #7f8c8d;
+        }
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+        .pagination button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 0.7rem 1.2rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s ease;
+        }
+        .pagination button:hover:not(:disabled) {
+            background: #2980b9;
+        }
+        .pagination button:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+        }
+        .page-info {
+            color: #5a6c7d;
+            font-weight: 500;
+        }
+        .alert {
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+            font-weight: bold;
+        }
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+    <%- include('../partials/header') %>
+
+    <main>
+        <div class="archive-container">
+            <!-- 🎯 Шапка страницы -->
+            <div class="page-header">
+                <h1>📁 Архив завершенных экскурсий</h1>
+                <p>Здесь хранятся все ваши завершенные экскурсии и статистика по ним</p>
+                <a href="/users/guide-profile" class="back-button">
+                    ← Назад в личный кабинет
+                </a>
+            </div>
+
+            <!-- 📊 Общая статистика -->
+            <div class="stats-overview">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalExcursions">0</div>
+                    <div class="stat-label">Всего завершенных экскурсий</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="totalParticipants">0</div>
+                    <div class="stat-label">Всего участников</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="totalEarnings">0 ₽</div>
+                    <div class="stat-label">Общий доход</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="avgRating">0.0</div>
+                    <div class="stat-label">Средний рейтинг</div>
+                </div>
+            </div>
+
+            <!-- 🔍 Фильтры и поиск -->
+            <div class="filters-section">
+                <div class="filters-header">
+                    <h2>🔍 Фильтры и поиск</h2>
+                </div>
+                <div class="filters-grid">
+                    <div class="filter-group">
+                        <label for="cityFilter">📍 Город</label>
+                        <select id="cityFilter" class="filter-select">
+                            <option value="">Все города</option>
+                            <!-- Города будут загружены через JavaScript -->
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="themeFilter">🎯 Тематика</label>
+                        <select id="themeFilter" class="filter-select">
+                            <option value="">Все тематики</option>
+                            <!-- Темы будут загружены через JavaScript -->
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="dateFilter">📅 Год завершения</label>
+                        <select id="dateFilter" class="filter-select">
+                            <option value="">Все годы</option>
+                            <!-- Годы будут загружены через JavaScript -->
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="searchInput">🔎 Поиск по названию</label>
+                        <input type="text" id="searchInput" class="filter-input" placeholder="Введите название...">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 📊 Контейнер для уведомлений -->
+            <div id="alertsContainer"></div>
+
+            <!-- 🗂️ Сетка экскурсий -->
+            <div id="excursionsContainer">
+                <div class="loading-state">
+                    <div>⏳</div>
+                    <h3>Загрузка архива экскурсий...</h3>
+                    <p>Пожалуйста, подождите</p>
+                </div>
+            </div>
+
+            <!-- 📄 Пагинация -->
+            <div class="pagination" id="paginationContainer" style="display: none;">
+                <button id="prevPage" disabled>← Назад</button>
+                <span class="page-info">Страница <span id="currentPage">1</span> из <span id="totalPages">1</span></span>
+                <button id="nextPage">Вперед →</button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Переменные для пагинации и фильтрации
+        let currentPage = 1;
+        const itemsPerPage = 6;
+        let totalPages = 1;
+        let allExcursions = [];
+        let filteredExcursions = [];
+        let currentFilters = {
+            city: '',
+            theme: '',
+            year: '',
+            search: ''
+        };
+
+        // 🆕 Функция загрузки архива экскурсий
+        async function loadCompletedExcursions(page = 1) {
+            try {
+                const container = document.getElementById('excursionsContainer');
+                container.innerHTML = `
+                    <div class="loading-state">
+                        <div>⏳</div>
+                        <h3>Загрузка архива экскурсий...</h3>
+                        <p>Пожалуйста, подождите</p>
+                    </div>
+                `;
+
+                const response = await fetch(`/users/completed-excursions/data?page=${page}&limit=${itemsPerPage}`);
+                const result = await response.json();
+                
+                if (result.success) {
+                    allExcursions = result.excursions;
+                    displayExcursions(result.excursions);
+                    updateStatistics(result.stats);
+                    updatePagination(result.totalPages, page);
+                    populateFilters(result.excursions);
+                } else {
+                    throw new Error(result.error || 'Не удалось загрузить архив');
+                }
+
+            } catch (error) {
+                console.error('Ошибка загрузки архива:', error);
+                const container = document.getElementById('excursionsContainer');
+                container.innerHTML = `
+                    <div class="alert alert-error">
+                        ❌ Ошибка загрузки архива: ${error.message}
+                    </div>
+                `;
+            }
+        }
+
+        // 🆕 Функция отображения экскурсий
+        function displayExcursions(excursions) {
+            const container = document.getElementById('excursionsContainer');
+            
+            if (!excursions || excursions.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div>📁</div>
+                        <h3>Архив пуст</h3>
+                        <p>У вас пока нет завершенных экскурсий</p>
+                        <p>Завершите свои первые экскурсии, и они появятся здесь</p>
+                        <a href="/users/guide-profile" class="btn-primary" style="margin-top: 1rem;">
+                            ← Вернуться в кабинет
+                        </a>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '<div class="excursions-grid">';
+            
+            excursions.forEach(excursion => {
+                const completedDate = new Date(excursion.completed_date).toLocaleDateString('ru-RU', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                });
+
+                html += `
+                    <div class="excursion-card">
+                        <img src="${excursion.image_url || '/images/default-excursion.jpg'}" 
+                             alt="${excursion.title}" 
+                             class="excursion-image"
+                             onerror="this.src='/images/default-excursion.jpg'">
+                        <div class="excursion-content">
+                            <div class="excursion-header">
+                                <h3 class="excursion-title">${excursion.title}</h3>
+                                <div class="excursion-price">${excursion.price} ₽</div>
+                            </div>
+                            
+                            <div class="excursion-meta">
+                                <span class="meta-item">📍 ${excursion.city}</span>
+                                <span class="meta-item">🎯 ${excursion.theme}</span>
+                                <span class="meta-item">⏱️ ${excursion.duration_hours} ч</span>
+                            </div>
+
+                            <div class="excursion-stats">
+                                <div class="stats-row">
+                                    <span class="stat-label-small">Участников:</span>
+                                    <span class="stat-value">${excursion.participants_count || 0}</span>
+                                </div>
+                                <div class="stats-row">
+                                    <span class="stat-label-small">Доход:</span>
+                                    <span class="stat-value">${excursion.total_earnings || 0} ₽</span>
+                                </div>
+                            </div>
+
+                            <p style="color: #5a6c7d; line-height: 1.4; margin: 1rem 0;">
+                                ${excursion.description ? excursion.description.substring(0, 100) + '...' : 'Описание отсутствует'}
+                            </p>
+
+                            <div class="completed-date">
+                                🗓️ Завершена: ${completedDate}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        // 🆕 Функция обновления статистики
+        function updateStatistics(stats) {
+            document.getElementById('totalExcursions').textContent = stats.totalExcursions || 0;
+            document.getElementById('totalParticipants').textContent = stats.totalParticipants || 0;
+            document.getElementById('totalEarnings').textContent = `${stats.totalEarnings || 0} ₽`;
+            document.getElementById('avgRating').textContent = stats.averageRating ? stats.averageRating.toFixed(1) : '0.0';
+        }
+
+        // 🆕 Функция обновления пагинации
+        function updatePagination(total, current) {
+            totalPages = total;
+            currentPage = current;
+            
+            const paginationContainer = document.getElementById('paginationContainer');
+            const prevButton = document.getElementById('prevPage');
+            const nextButton = document.getElementById('nextPage');
+            const currentPageSpan = document.getElementById('currentPage');
+            const totalPagesSpan = document.getElementById('totalPages');
+
+            if (totalPages <= 1) {
+                paginationContainer.style.display = 'none';
+                return;
+            }
+
+            paginationContainer.style.display = 'flex';
+            currentPageSpan.textContent = currentPage;
+            totalPagesSpan.textContent = totalPages;
+
+            prevButton.disabled = currentPage <= 1;
+            nextButton.disabled = currentPage >= totalPages;
+        }
+
+        // 🆕 Функция заполнения фильтров
+        function populateFilters(excursions) {
+            const cities = [...new Set(excursions.map(e => e.city).filter(Boolean))];
+            const themes = [...new Set(excursions.map(e => e.theme).filter(Boolean))];
+            const years = [...new Set(excursions.map(e => new Date(e.completed_date).getFullYear()).filter(Boolean))].sort((a, b) => b - a);
+
+            const cityFilter = document.getElementById('cityFilter');
+            const themeFilter = document.getElementById('themeFilter');
+            const dateFilter = document.getElementById('dateFilter');
+
+            // Заполняем города
+            cities.forEach(city => {
+                const option = document.createElement('option');
+                option.value = city;
+                option.textContent = city;
+                cityFilter.appendChild(option);
+            });
+
+            // Заполняем тематики
+            themes.forEach(theme => {
+                const option = document.createElement('option');
+                option.value = theme;
+                option.textContent = theme;
+                themeFilter.appendChild(option);
+            });
+
+            // Заполняем годы
+            years.forEach(year => {
+                const option = document.createElement('option');
+                option.value = year;
+                option.textContent = year;
+                dateFilter.appendChild(option);
+            });
+        }
+
+        // 🆕 Функция применения фильтров
+        function applyFilters() {
+            const city = document.getElementById('cityFilter').value;
+            const theme = document.getElementById('themeFilter').value;
+            const year = document.getElementById('dateFilter').value;
+            const search = document.getElementById('searchInput').value.toLowerCase();
+
+            currentFilters = { city, theme, year, search };
+            
+            // Здесь можно добавить фильтрацию на клиенте или сделать новый запрос к серверу
+            // Для простоты сделаем фильтрацию на клиенте
+            filterExcursions();
+        }
+
+        // 🆕 Функция фильтрации экскурсий
+        function filterExcursions() {
+            let filtered = [...allExcursions];
+
+            if (currentFilters.city) {
+                filtered = filtered.filter(e => e.city === currentFilters.city);
+            }
+
+            if (currentFilters.theme) {
+                filtered = filtered.filter(e => e.theme === currentFilters.theme);
+            }
+
+            if (currentFilters.year) {
+                filtered = filtered.filter(e => new Date(e.completed_date).getFullYear().toString() === currentFilters.year);
+            }
+
+            if (currentFilters.search) {
+                filtered = filtered.filter(e => e.title.toLowerCase().includes(currentFilters.search));
+            }
+
+            displayExcursions(filtered);
+        }
+
+        // 🆕 Функция показа уведомления
+        function showAlert(message, type = 'success') {
+            const alertsContainer = document.getElementById('alertsContainer');
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type}`;
+            alert.textContent = message;
+            alertsContainer.appendChild(alert);
+            
+            setTimeout(() => {
+                alert.remove();
+            }, 5000);
+        }
+
+        // Инициализация при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            // Загружаем первую страницу архива
+            loadCompletedExcursions(1);
+
+            // Обработчики для пагинации
+            document.getElementById('prevPage').addEventListener('click', () => {
+                if (currentPage > 1) {
+                    loadCompletedExcursions(currentPage - 1);
+                }
+            });
+
+            document.getElementById('nextPage').addEventListener('click', () => {
+                if (currentPage < totalPages) {
+                    loadCompletedExcursions(currentPage + 1);
+                }
+            });
+
+            // Обработчики для фильтров
+            document.getElementById('cityFilter').addEventListener('change', applyFilters);
+            document.getElementById('themeFilter').addEventListener('change', applyFilters);
+            document.getElementById('dateFilter').addEventListener('change', applyFilters);
+            document.getElementById('searchInput').addEventListener('input', applyFilters);
+        });
+    </script>
+</body>
+</html>
